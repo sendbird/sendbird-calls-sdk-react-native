@@ -62,11 +62,11 @@ This section shows the prerequisites you need to check to use Sendbird Calls SDK
 
 ## Build with Claude Code or Codex
 
-Use the Sendbird Client plugin to add 1-to-1 voice and video calls to your React Native app with `@sendbird/calls-react-native`. The Sendbird CLI plugin signs you in and lets you select the Sendbird app. The Client plugin can use the selected app's App ID.
+The [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client) is Sendbird's official plugin for Claude Code and Codex. It adds Sendbird Chat, UIKit, and Calls (1-to-1 voice and video calls) to iOS, Android, React, and React Native apps, writing code from Sendbird documentation and the Sendbird SDK installed in your project. Its source is at [sendbird/sendbird-client-plugin](https://github.com/sendbird/sendbird-client-plugin).
 
-Before you start, make sure Calls is enabled for your Sendbird app. The Sendbird CLI requires Node.js 22.23.4 or later in the 22.x series, or 24.22.1 or later in the 24.x series. Sign in from a local session so you can complete login in your browser. [Sendbird CLI requirements](https://tools.docs.sendbird.com/plugins/cli#before-you-begin)
+The [Sendbird CLI plugin](https://tools.docs.sendbird.com/plugins/cli) signs you in to Sendbird and manages your apps, users, and channels, and the Client Plugin can take the App ID from the app you choose there. The CLI plugin needs Node.js 22.23.4 or a later 22.x release, or 24.22.1 or a later 24.x release, and its setup installs the Sendbird CLI with npm if it is missing.
 
-### Claude Code
+In Claude Code:
 
 ```bash
 claude plugin marketplace add sendbird/sendbird-plugins
@@ -74,9 +74,9 @@ claude plugin install sendbird-client@sendbird
 claude plugin install sendbird-cli@sendbird
 ```
 
-Start a new Claude Code session in your app's project folder. Run `/sendbird-cli:sendbird-setup` to sign in and select your app, then run `/sendbird-client:setup --product calls`.
+Start a new session, run `/sendbird-cli:sendbird-setup` to sign in and choose your app, and then run `/sendbird-client:setup --product calls` in your project.
 
-### Codex
+In Codex:
 
 ```bash
 codex plugin marketplace add sendbird/sendbird-plugins
@@ -84,11 +84,11 @@ codex plugin add sendbird-client@sendbird
 codex plugin add sendbird-cli@sendbird
 ```
 
-Start a new Codex session in your app's project folder. If you see **Hooks need review**, choose **Review hooks** and check what each hook runs before you approve it. Call `$sendbird-cli:sendbird-setup` to sign in and select your app, then call `$sendbird-client:setup --product calls`.
+Start a new session. When Codex shows **Hooks need review**, choose **Review hooks**, check what each hook runs, and press `t` to trust them. Then call `$sendbird-cli:sendbird-setup` to sign in and choose your app, and then call `$sendbird-client:setup --product calls` in your project.
 
-React Native requires push notifications for incoming calls, including while the app is open. Set up VoIP push for iOS and Firebase Cloud Messaging (FCM) for Android. [Set up incoming calls](https://tools.docs.sendbird.com/plugins/client/add-voice-and-video-calls#set-up-incoming-calls)
+Calls must be enabled for your Sendbird app, and the CLI sign-in needs a local session so you can complete login in your browser. React Native receives incoming calls only through push, including while the app is open, so set up VoIP push for iOS and Firebase Cloud Messaging (FCM) for Android. See [Set up incoming calls](https://tools.docs.sendbird.com/plugins/client/add-voice-and-video-calls#set-up-incoming-calls).
 
-The Client plugin runs local shell scripts as hooks. Review [what runs on your machine](https://github.com/sendbird/sendbird-client-plugin#what-runs-on-your-machine) before installing it.
+The Client Plugin runs local shell scripts as hooks. Review [What runs on your machine](https://github.com/sendbird/sendbird-client-plugin#what-runs-on-your-machine) before installing.
 
 <br />
 
