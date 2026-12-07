@@ -28,7 +28,7 @@ export default class SendbirdCallsModule implements SendbirdCallsJavascriptSpec 
   private _applicationId = '';
   private _initialized = false;
   private _currentUser: User | null = null;
-  private _sendbirdCallListener: SendbirdCallListener | null = null;
+  private _sendbirdCallListener: Partial<SendbirdCallListener> | null = null;
 
   /**
    * Returns current React-Native SDK version.
@@ -227,7 +227,9 @@ export default class SendbirdCallsModule implements SendbirdCallsJavascriptSpec 
       this.binder.addListener(CallsEvent.DEFAULT, ({ type, data }) => {
         if (type === DefaultEventType.ON_RINGING) {
           this.Logger.info('[SendbirdCalls]', 'onRinging', data.callId);
-          this._sendbirdCallListener?.onRinging(data);
+          this._sendbirdCallListener?.onRinging?.(data);
+        } else if (type === DefaultEventType.ON_AUDIO_START_FAILED) {
+          this._sendbirdCallListener?.onAudioStartFailed?.(data);
         }
       });
     }
@@ -357,6 +359,16 @@ export default class SendbirdCallsModule implements SendbirdCallsJavascriptSpec 
     await this.binder.nativeModule.unregisterVoIPPushToken(token);
   };
 
+  /** Enables automatic audio recovery on iOS. Disabled by default. Requires Calls iOS 1.13.0+. */
+  public ios_setAudioAutoRecovery = async (enabled: boolean) => {
+    if (Platform.OS === 'ios') await this.binder.nativeModule.setAudioAutoRecovery(enabled);
+  };
+
+  /** Requests an audio restart for ongoing iOS calls. Requires Calls iOS 1.13.0+. */
+  public ios_recoverAudio = async () => {
+    if (Platform.OS === 'ios') await this.binder.nativeModule.recoverAudio();
+  };
+
   /**
    * Show-up a view that allows user to change the system audio route.
    * [AVRoutePickerView](https://developer.apple.com/documentation/avkit/avroutepickerview) in iOS 11 or later
@@ -391,7 +403,7 @@ export default class SendbirdCallsModule implements SendbirdCallsJavascriptSpec 
    *
    * @since 1.0.0
    */
-  setListener(listener: SendbirdCallListener): void {
+  setListener(listener: Partial<SendbirdCallListener>): void {
     this.Logger.info('[SendbirdCalls]', 'setListener');
     this._sendbirdCallListener = listener;
   }

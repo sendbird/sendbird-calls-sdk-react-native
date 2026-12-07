@@ -60,6 +60,15 @@ class CallsModule: SendBirdCallDelegate {
         }
     }
 
+    @objc func didFailToStartAudio(error: Error) {
+        let error = error as NSError
+        DispatchQueue.main.async {
+            CallsEvents.shared.sendEvent(.default(.onAudioStartFailed), [
+                "domain": error.domain, "code": error.code, "message": error.localizedDescription
+            ] as [String: Any])
+        }
+    }
+
     func didStartRinging(_ call: DirectCall) {
         DispatchQueue.main.async {
             CallsEvents.shared.sendEvent(.default(.onRinging), CallsUtils.convertDirectCallToDict(call))
