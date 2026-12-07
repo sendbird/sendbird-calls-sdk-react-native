@@ -283,6 +283,12 @@ extension CallsDirectCallModule: DirectCallDelegate {
         }
     }
 
+    @objc func didDetectAudioStall(_ call: DirectCall) {
+        DispatchQueue.main.async {
+            CallsEvents.shared.sendEvent(.directCall(.onAudioStallDetected), CallsUtils.convertDirectCallToDict(call))
+        }
+    }
+
     func didEstablish(_ call: DirectCall) {
         DispatchQueue.main.async {
             CallsEvents.shared.sendEvent(.directCall(.onEstablished),

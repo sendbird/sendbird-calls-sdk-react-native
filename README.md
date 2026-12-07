@@ -111,6 +111,19 @@ npx pod-install
 
 ## iOS
 
+### Audio recovery on iOS
+
+These APIs require Sendbird Calls for iOS 1.13.0 or later. The current dependency pin is 1.12.3. On that version the two methods reject with `ERR_AUDIO_RECOVERY_UNAVAILABLE` and the new events are unavailable.
+
+Automatic recovery is off by default. To enable it for ongoing direct and group calls, call `await SendbirdCalls.ios_setAudioAutoRecovery(true)`. Pass `false` to turn it off. Restarting audio may briefly interrupt playback and recording.
+
+Apps that manage their own audio session can leave automatic recovery off and call `await SendbirdCalls.ios_recoverAudio()` after they finish using a different session category. The native SDK restores its audio configuration and requests a restart for ongoing calls. The promise resolves when the native method returns. Use the following callbacks to observe failures:
+
+- Add `onAudioStartFailed(error)` to the listener passed to `SendbirdCalls.setListener`. The error has a string `domain`, numeric `code`, and string `message`. Recording and playback can report separate errors for the same incident.
+- Add `onAudioStallDetected(call)` to `directCall.addListener` to receive a notification once per detected stall on that call.
+
+Both callbacks are available whether automatic recovery is enabled or disabled.
+
 ### Background Mode
 
 To support background operation, VoIP-enabled apps must have `Background Mode` enabled in the **Xcode Project** > **Signing & Capabilities** pane. Select the checkbox for **Voice over IP**.

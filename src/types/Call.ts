@@ -4,7 +4,17 @@ import { JSMediaDeviceControl } from './NativeModule';
 import type { User } from './User';
 import type { AsJSDirectCall, AsJSInterface } from './index';
 
+/** The underlying iOS audio device error. */
+export interface AudioStartError {
+  domain: string;
+  code: number;
+  message: string;
+}
+
 export interface SendbirdCallListener {
+  /** iOS only. Playout and recording can each report a start failure. */
+  onAudioStartFailed?: (error: AudioStartError) => void;
+
   /**
    * Called when received dialing.
    *
@@ -14,6 +24,9 @@ export interface SendbirdCallListener {
 }
 
 export interface DirectCallListener {
+  /** iOS only. Called once per detected audio stall on this direct call. */
+  onAudioStallDetected?: (call: DirectCallProperties) => void;
+
   /**
    * Called when the update properties internally on Javascript side
    *

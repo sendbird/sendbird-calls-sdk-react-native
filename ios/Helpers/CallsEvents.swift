@@ -40,9 +40,11 @@ class CallsEvents {
     
     enum DefaultEventType: String, CaseIterable {
         case onRinging
+        case onAudioStartFailed
     }
     
     enum DirectCallEventType: String, CaseIterable {
+        case onAudioStallDetected
         case onEstablished
         case onConnected
         case onReconnecting

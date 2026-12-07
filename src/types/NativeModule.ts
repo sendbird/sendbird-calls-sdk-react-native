@@ -67,6 +67,10 @@ export interface NativeCommonModule {
   unregisterVoIPPushToken(token: string): Promise<void>;
   /** @platform iOS **/
   routePickerView(): void;
+  /** @platform iOS **/
+  setAudioAutoRecovery(enabled: boolean): Promise<void>;
+  /** @platform iOS **/
+  recoverAudio(): Promise<void>;
 
   // unregisterAllPushTokens(): Promise<void>;
   // addRecordingListener
@@ -75,7 +79,12 @@ export interface NativeCommonModule {
 }
 
 type CommonModule_AndroidSpecificKeys = 'handleFirebaseMessageData';
-type CommonModule_IOSSpecificKeys = 'registerVoIPPushToken' | 'unregisterVoIPPushToken' | 'routePickerView';
+type CommonModule_IOSSpecificKeys =
+  | 'registerVoIPPushToken'
+  | 'unregisterVoIPPushToken'
+  | 'routePickerView'
+  | 'setAudioAutoRecovery'
+  | 'recoverAudio';
 export enum ControllableModuleType {
   DIRECT_CALL = 'DIRECT_CALL',
   GROUP_CALL = 'GROUP_CALL',
@@ -158,7 +167,7 @@ type PlatformSpecificInterface = AsJSInterface<
 
 export interface SendbirdCallsJavascriptSpec extends PlatformSpecificInterface {
   /** Listeners **/
-  setListener(listener: SendbirdCallListener): void;
+  setListener(listener: Partial<SendbirdCallListener>): void;
 
   /** Queries **/
   createDirectCallLogListQuery(
