@@ -29,21 +29,19 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-it('forwards explicit recovery requests on iOS and propagates native availability errors', async () => {
+it('dispatches explicit recovery requests on iOS and returns void on both platforms', () => {
   const calls = new SendbirdCallsModule(new NativeBinder());
   calls.initialize('test-app');
   expect(native.setAudioAutoRecovery).not.toHaveBeenCalled();
-  await calls.ios_setAudioAutoRecovery(true);
-  await calls.ios_setAudioAutoRecovery(false);
+  expect(calls.ios_setAudioAutoRecovery(true)).toBeUndefined();
+  expect(calls.ios_setAudioAutoRecovery(false)).toBeUndefined();
   expect(native.setAudioAutoRecovery.mock.calls).toEqual([[true], [false]]);
-  const error = Object.assign(new Error('Unsupported SDK'), { code: 'ERR_AUDIO_RECOVERY_UNAVAILABLE' });
-  native.recoverAudio.mockRejectedValueOnce(error);
-  await expect(calls.ios_recoverAudio()).rejects.toBe(error);
+  expect(calls.ios_recoverAudio()).toBeUndefined();
   expect(native.recoverAudio).toHaveBeenCalledTimes(1);
 
   Platform.OS = 'android';
-  await calls.ios_setAudioAutoRecovery(true);
-  await calls.ios_recoverAudio();
+  expect(calls.ios_setAudioAutoRecovery(true)).toBeUndefined();
+  expect(calls.ios_recoverAudio()).toBeUndefined();
   expect(native.setAudioAutoRecovery).toHaveBeenCalledTimes(2);
   expect(native.recoverAudio).toHaveBeenCalledTimes(1);
 });
@@ -54,7 +52,7 @@ it('delivers each start error unchanged and keeps ringing on its existing path',
   const onRinging = jest.fn();
   calls.setListener({ onAudioStartFailed, onRinging });
   calls.initialize('test-app');
-  const error = { domain: 'TestAudio', code: -1, message: 'Cannot start audio' };
+  const error = { errorCode: -1, errorMessage: 'Cannot start audio' };
   for (let i = 0; i < 2; i++) {
     DeviceEventEmitter.emit(CallsEvent.DEFAULT, { eventType: DefaultEventType.ON_AUDIO_START_FAILED, data: error });
   }

@@ -64,7 +64,7 @@ class CallsModule: SendBirdCallDelegate {
         let error = error as NSError
         DispatchQueue.main.async {
             CallsEvents.shared.sendEvent(.default(.onAudioStartFailed), [
-                "domain": error.domain, "code": error.code, "message": error.localizedDescription
+                "errorCode": error.code, "errorMessage": error.localizedDescription
             ] as [String: Any])
         }
     }

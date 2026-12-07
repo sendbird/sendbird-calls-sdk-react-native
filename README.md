@@ -113,16 +113,16 @@ npx pod-install
 
 ### Audio recovery on iOS
 
-These APIs require Sendbird Calls for iOS 1.13.0 or later. The current dependency pin is 1.12.3. On that version the two methods reject with `ERR_AUDIO_RECOVERY_UNAVAILABLE` and the new events are unavailable.
+These APIs require Sendbird Calls for iOS 1.13.0 or later. The current dependency pin is 1.12.3. On that version the methods log a native warning and return without requesting recovery.
 
-Automatic recovery is off by default. To enable it for ongoing direct and group calls, call `await SendbirdCalls.ios_setAudioAutoRecovery(true)`. Pass `false` to turn it off. Restarting audio may briefly interrupt playback and recording.
+Automatic recovery is off by default. To enable it for ongoing direct and group calls, call `SendbirdCalls.ios_setAudioAutoRecovery(true)`. Pass `false` to turn it off. Restarting audio may briefly interrupt playback and recording.
 
-Apps that manage their own audio session can leave automatic recovery off and call `await SendbirdCalls.ios_recoverAudio()` after they finish using a different session category. The native SDK restores its audio configuration and requests a restart for ongoing calls. The promise resolves when the native method returns. Use the following callbacks to observe failures:
+Apps that manage their own audio session can leave automatic recovery off and call `SendbirdCalls.ios_recoverAudio()` after they finish using a different session category. The native SDK restores its audio configuration and requests a restart for ongoing calls. Both methods return `void`. Use the following callbacks to observe failures:
 
-- Add `onAudioStartFailed(error)` to the listener passed to `SendbirdCalls.setListener`. The error has a string `domain`, numeric `code`, and string `message`. Recording and playback can report separate errors for the same incident.
+- Add `onAudioStartFailed(error)` to the listener passed to `SendbirdCalls.setListener`. The error has a numeric `errorCode` (the native OSStatus) and a string `errorMessage`. Recording and playback can report separate errors for the same incident.
 - Add `onAudioStallDetected(call)` to `directCall.addListener` to receive a notification once per detected stall on that call.
 
-Both callbacks are available whether automatic recovery is enabled or disabled.
+Both callbacks are available whether automatic recovery is enabled or disabled. Starting with Calls iOS 1.13.0, SDK initialization also enables WebRTC’s iOS holding option. When an interruption ends, WebRTC can restart a running audio device. This behavior is independent of the automatic recovery setting.
 
 ### Background Mode
 

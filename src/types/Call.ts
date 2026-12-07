@@ -6,13 +6,16 @@ import type { AsJSDirectCall, AsJSInterface } from './index';
 
 /** The underlying iOS audio device error. */
 export interface AudioStartError {
-  domain: string;
-  code: number;
-  message: string;
+  errorCode: number;
+  errorMessage: string;
 }
 
 export interface SendbirdCallListener {
-  /** iOS only. Playout and recording can each report a start failure. */
+  /**
+   * Playout and recording can each report a start failure.
+   * @platform iOS
+   * @since Calls iOS SDK 1.13.0
+   */
   onAudioStartFailed?: (error: AudioStartError) => void;
 
   /**
@@ -24,7 +27,11 @@ export interface SendbirdCallListener {
 }
 
 export interface DirectCallListener {
-  /** iOS only. Called once per detected audio stall on this direct call. */
+  /**
+   * Called once per detected audio stall on this direct call.
+   * @platform iOS
+   * @since Calls iOS SDK 1.13.0
+   */
   onAudioStallDetected?: (call: DirectCallProperties) => void;
 
   /**

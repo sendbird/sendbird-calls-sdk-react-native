@@ -4,6 +4,7 @@
 #import <React/RCTBridgeModule.h>
 #import <React/RCTViewManager.h>
 #import <React/RCTEventEmitter.h>
+#import <React/RCTLog.h>
 #import <SendBirdCalls/SendBirdCalls-Swift.h>
 
 // These class methods are available starting with Calls iOS 1.13.0.
@@ -51,27 +52,22 @@ RCT_EXTERN_METHOD(queryRelease
 
 
 // MARK: - SendbirdCalls: Common
-RCT_EXPORT_METHOD(setAudioAutoRecovery:(BOOL)enabled
-                  resolve:(RCTPromiseResolveBlock)resolve
-                  reject:(RCTPromiseRejectBlock)reject)
+RCT_EXPORT_METHOD(setAudioAutoRecovery:(BOOL)enabled)
 {
     if (![SBCSendBirdCall respondsToSelector:@selector(setAudioAutoRecoveryEnabled:)]) {
-        reject(@"ERR_AUDIO_RECOVERY_UNAVAILABLE", @"Audio recovery requires Calls iOS SDK 1.13.0 or later.", nil);
+        RCTLogWarn(@"Audio recovery requires Calls iOS SDK 1.13.0 or later.");
         return;
     }
     [SBCSendBirdCall setAudioAutoRecoveryEnabled:enabled];
-    resolve(nil);
 }
 
-RCT_EXPORT_METHOD(recoverAudio:(RCTPromiseResolveBlock)resolve
-                  reject:(RCTPromiseRejectBlock)reject)
+RCT_EXPORT_METHOD(recoverAudio)
 {
     if (![SBCSendBirdCall respondsToSelector:@selector(recoverAudio)]) {
-        reject(@"ERR_AUDIO_RECOVERY_UNAVAILABLE", @"Audio recovery requires Calls iOS SDK 1.13.0 or later.", nil);
+        RCTLogWarn(@"Audio recovery requires Calls iOS SDK 1.13.0 or later.");
         return;
     }
     [SBCSendBirdCall recoverAudio];
-    resolve(nil);
 }
 
 RCT_EXTERN_METHOD(setLoggerLevel

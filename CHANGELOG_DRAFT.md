@@ -1,3 +1,11 @@
+## Unreleased
+
+### iOS audio recovery (requires Calls iOS SDK 1.13.0)
+
+* Added `ios_setAudioAutoRecovery` and `ios_recoverAudio`, and the `onAudioStartFailed` and `onAudioStallDetected` callbacks.
+* SDK initialization enables WebRTC’s iOS holding option so a running audio device can restart after an interruption. Automatic recovery remains opt-in.
+* The RN SDK downloads the pinned iOS frameworks during `pod install`. The Core subspec requires iOS 14.0.
+
 ## v1.2.0
 
 ### Features

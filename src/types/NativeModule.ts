@@ -68,9 +68,9 @@ export interface NativeCommonModule {
   /** @platform iOS **/
   routePickerView(): void;
   /** @platform iOS **/
-  setAudioAutoRecovery(enabled: boolean): Promise<void>;
+  setAudioAutoRecovery(enabled: boolean): void;
   /** @platform iOS **/
-  recoverAudio(): Promise<void>;
+  recoverAudio(): void;
 
   // unregisterAllPushTokens(): Promise<void>;
   // addRecordingListener
@@ -167,7 +167,7 @@ type PlatformSpecificInterface = AsJSInterface<
 
 export interface SendbirdCallsJavascriptSpec extends PlatformSpecificInterface {
   /** Listeners **/
-  setListener(listener: Partial<SendbirdCallListener>): void;
+  setListener(listener: SendbirdCallListener): void;
 
   /** Queries **/
   createDirectCallLogListQuery(
