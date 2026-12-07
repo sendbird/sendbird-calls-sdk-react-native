@@ -1,4 +1,5 @@
 require "json"
+require_relative "ios/install-frameworks"
 
 package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
@@ -22,7 +23,9 @@ Pod::Spec.new do |s|
     core.source_files = "ios/**/*.{h,m,mm,swift}"
     core.exclude_files = "ios/ScreenShare/Broadcast/RNSBScreenShareBroadcastHandler.swift"
     core.dependency "React-Core"
-    core.dependency "SendBirdCalls", "1.10.18"
+    core.ios.deployment_target = "14.0"
+    # RN autolinks a local pod, for which CocoaPods skips prepare_command.
+    core.vendored_frameworks = SendbirdCallsFrameworks.install(__dir__)
   end
 
   s.subspec 'Broadcast' do |broadcast|

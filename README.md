@@ -2,7 +2,7 @@
 
 <span>
 <img src="https://img.shields.io/badge/React Native-0.60+-black?logo=react" alt="RN 0.60+" >
-<img src="https://img.shields.io/badge/iOS-11+-lightgray?logo=apple" alt="iOS 12.0+" >
+<img src="https://img.shields.io/badge/iOS-14+-lightgray?logo=apple" alt="iOS 14.0+" >
 <img src="https://img.shields.io/badge/Android-21+-green?logo=android" alt="Android 21.0+" />
 </span>
 
@@ -49,12 +49,12 @@ This section shows the prerequisites you need to check to use Sendbird Calls SDK
 ### Requirements
 
 - React-Native 0.60 or higher
-- iOS 12.0 or higher
+- iOS 14.0 or higher
 - Android 5.0 (API level 21) or higher
 
 ### SDK dependencies
 
-- [Sendbird Calls SDK for iOS](https://github.com/sendbird/sendbird-calls-ios), which can be integrated by `CocoaPods`
+- [Sendbird Calls SDK for iOS](https://github.com/sendbird/sendbird-calls-ios), installed by CocoaPods. During `pod install`, the RN SDK downloads the pinned Calls and WebRTC XCFrameworks from GitHub Releases, verifies their SHA-256 checksums, and caches them in the installed npm package directory.
 - [Sendbird Calls SDK for Android](https://github.com/sendbird/sendbird-calls-android), which can be integrated by `Gradle`
 
 <br />

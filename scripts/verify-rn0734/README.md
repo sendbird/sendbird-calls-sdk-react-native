@@ -1,6 +1,6 @@
 # Verify the Calls iOS binaries in React Native 0.73.4
 
-The probe builds a local npm tarball from the checked-out commit. Its podspec stages the SendBirdCalls 1.12.3 and WebRTC 1.10.0 XCFrameworks on demand and declares them as vendored frameworks. Both device binaries declare iOS 14.0 as their minimum. The tarball contains a Ruby downloader and no XCFramework binaries.
+The SDK podspec stages the SendBirdCalls 1.12.3 and WebRTC 1.10.0 XCFrameworks on demand and declares them as vendored frameworks. Both device binaries declare iOS 14.0 as their minimum. The npm tarball contains a Ruby downloader and no XCFramework binaries.
 
 ## Observed results
 
@@ -15,13 +15,20 @@ Xcode 26.1.1, CocoaPods 1.15.2, Debug, arm64 iOS Simulator.
 
 The consumer Podfile SHA-256 matched before SDK integration and after the test in each case. In both successful builds, the app's Frameworks directory contained SendBirdCalls and WebRTC, and `otool -L` on `HelloWorld.debug.dylib` showed references to both. This verifies native packaging and linking with the specified published binaries. A new Calls binary requires a separate run.
 
+## Upgrade from the published SDK
+
+On the iOS 14.0 template, install the published `@sendbird/calls-react-native@1.2.0` and run `pod install` to create a lockfile with SendBirdCalls 1.10.18 and SendBirdWebRTC 1.8.1. Then install the local SDK tarball over that version and run `pod install` again with the same Podfile and lockfile in place.
+
+In the RN 0.73.4 test, CocoaPods removed the old pods and the SDK downloaded the two pinned XCFrameworks. Both the arm64 simulator Debug build and the unsigned device Release build embedded and linked both frameworks. The Podfile checksum stayed the same.
+
 ## Reproduce
 
-From the SDK repository, create the probe and extract the consumer template shipped in the official React Native package.
+From the SDK repository, build and pack the SDK, then extract the consumer template shipped in the official React Native package.
 
 ```sh
 work=$(mktemp -d)
-scripts/verify-rn0734/pack-probe.sh "$work"
+yarn build
+sdk_tarball=$(npm pack --pack-destination "$work" --silent | tail -1)
 cd "$work"
 npm pack react-native@0.73.4 --silent
 tar -xzf react-native-0.73.4.tgz package/template
@@ -33,7 +40,7 @@ The template starts at iOS 13.4. To simulate a consumer **already targeting iOS 
 
 ```sh
 shasum -a 256 ios/Podfile > ../podfile-before.sha
-npm install "$work/sendbird-calls-react-native-1.2.0.tgz" --legacy-peer-deps
+npm install "$work/$sdk_tarball" --legacy-peer-deps
 cd ios
 NO_FLIPPER=1 pod install
 xcodebuild -workspace HelloWorld.xcworkspace -scheme HelloWorld \
