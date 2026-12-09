@@ -80,7 +80,7 @@ npx pod-install
 
 ### Audio recovery on iOS
 
-These APIs require Sendbird Calls for iOS 1.13.0 or later. The current dependency pin is 1.12.3. On that version the methods log a native warning and return without requesting recovery.
+The RN SDK installs Sendbird Calls for iOS 1.13.0 and WebRTC 1.12.0 during `pod install`. The iOS app must target iOS 14.0 or later.
 
 Automatic recovery is off by default. To enable it for ongoing direct and group calls, call `SendbirdCalls.ios_setAudioAutoRecovery(true)`. Pass `false` to turn it off. Restarting audio may briefly interrupt playback and recording.
 
