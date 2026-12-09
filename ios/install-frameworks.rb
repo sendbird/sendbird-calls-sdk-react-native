@@ -5,8 +5,8 @@ require 'tmpdir'
 module SendbirdCallsFrameworks
   # Pin matching release assets from the iOS SDK's Package.swift and its WebRTC dependency.
   RELEASES = {
-    'SendBirdCalls' => ['sendbird-calls-ios', '1.12.3', '7db20ef0185f4e0982f9b1fc6b9dd52452e48e0d66d5385915a8116c1476ced8'],
-    'WebRTC' => ['sendbird-webrtc-ios', '1.10.0', '7b686e5905ce03fbd8c31c2ffe20a1195074be42a12ae0cd8f922f585d3b5d23']
+    'SendBirdCalls' => ['sendbird-calls-ios', '1.13.0', 'bf24d092b15870b5a2127257cd0852c2b13d995144bceadcc2627e885adaddd5'],
+    'WebRTC' => ['sendbird-webrtc-ios', '1.12.0', '8388b7ab582ceb4c39a8434b566385d97d06306ae25966a1fa446c3d15e203ce']
   }.freeze
 
   def self.install(root)

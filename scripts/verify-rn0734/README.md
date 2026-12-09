@@ -1,6 +1,6 @@
 # Verify the Calls iOS binaries in React Native 0.73.4
 
-The SDK podspec stages the SendBirdCalls 1.12.3 and WebRTC 1.10.0 XCFrameworks on demand and declares them as vendored frameworks. Both device binaries declare iOS 14.0 as their minimum. The npm tarball contains a Ruby downloader and no XCFramework binaries.
+The SDK podspec stages the SendBirdCalls 1.13.0 and WebRTC 1.12.0 XCFrameworks on demand and declares them as vendored frameworks. Both device binaries declare iOS 14.0 as their minimum. The npm tarball contains a Ruby downloader and no XCFramework binaries.
 
 ## Observed results
 
@@ -13,13 +13,13 @@ Xcode 26.1.1, CocoaPods 1.15.2, Debug, arm64 iOS Simulator.
 | 14.0 | `NO_FLIPPER=1` | Passed | Passed |
 | 14.0 | `NO_FLIPPER=1 USE_FRAMEWORKS=static` | Passed | Passed |
 
-The consumer Podfile SHA-256 matched before SDK integration and after the test in each case. In both successful builds, the app's Frameworks directory contained SendBirdCalls and WebRTC, and `otool -L` on `HelloWorld.debug.dylib` showed references to both. This verifies native packaging and linking with the specified published binaries. A new Calls binary requires a separate run.
+The consumer Podfile SHA-256 matched before SDK integration and after the test in each case. In both successful builds, the app's Frameworks directory contained SendBirdCalls and WebRTC, and `otool -L` on `HelloWorld.debug.dylib` showed references to both. For each framework, compare the embedded arm64 Mach-O UUID with the matching slice from the release archive using `dwarfdump --uuid`.
 
 ## Upgrade from the published SDK
 
 On the iOS 14.0 template, install the published `@sendbird/calls-react-native@1.2.0` and run `pod install` to create a lockfile with SendBirdCalls 1.10.18 and SendBirdWebRTC 1.8.1. Then install the local SDK tarball over that version and run `pod install` again with the same Podfile and lockfile in place.
 
-In the RN 0.73.4 test, CocoaPods removed the old pods and the SDK downloaded the two pinned XCFrameworks. Both the arm64 simulator Debug build and the unsigned device Release build embedded and linked both frameworks. The Podfile checksum stayed the same.
+In the RN 0.73.4 test, CocoaPods removed the old pods and the SDK downloaded the two pinned XCFrameworks. Both the arm64 simulator Debug build and the unsigned device Release build embedded and linked both frameworks. The Podfile checksum stayed the same. Audio recovery during a call requires a separate test on a physical iPhone.
 
 ## Reproduce
 
