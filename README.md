@@ -51,6 +51,7 @@ This section shows the prerequisites you need to check to use Sendbird Calls SDK
 
 - React-Native 0.60 or higher
 - iOS 14.0 or higher
+  - CocoaPods 1.11.3 or higher is required to install the iOS SDK.
   - iOS Simulator builds require `arm64`. The SDK does not support `x86_64` simulator builds, including those on Intel Macs.
   - The SDK excludes `x86_64` from simulator builds of your app target, so Release and generic simulator builds build only `arm64`.
   - If another pod sets `EXCLUDED_ARCHS[sdk=iphonesimulator*]` to a different value, CocoaPods prints `Can't merge user_target_xcconfig` during `pod install` and drops the setting from your app target. Your app is then built for `x86_64` as well, the linker warns `found architecture 'arm64', required architecture 'x86_64'`, and the `x86_64` slice does not contain the SDK. In that case, build for `arm64` explicitly, for example:

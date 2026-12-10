@@ -16,6 +16,7 @@ Pod::Spec.new do |s|
   s.platforms    = { :ios => "12.0" }
   s.source       = { :git => "https://github.com/sendbird/sendbird-calls-react-native.git", :tag => "#{s.version}" }
 
+  s.cocoapods_version = ">= 1.11.3"
   s.default_subspecs = 'Core'
 
   s.subspec 'Core' do |core|
