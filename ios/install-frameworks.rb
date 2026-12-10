@@ -10,20 +10,23 @@ module SendbirdCallsFrameworks
   }.freeze
 
   def self.install(root)
+    paths = RELEASES.map { |name, (_repo, _version, sha)| File.join('Vendor', sha, "#{name}.xcframework") }
+    return paths if paths.all? { |path| File.file?(File.join(root, path, 'Info.plist')) }
+
     vendor = File.join(root, 'Vendor')
     FileUtils.mkdir_p(vendor)
     File.open(File.join(vendor, '.lock'), 'a') do |lock|
       lock.flock(File::LOCK_EX)
-      RELEASES.map do |name, (repo, version, sha)|
+      RELEASES.each do |name, (repo, version, sha)|
         framework = "#{name}.xcframework"
         destination = File.join(vendor, sha)
         unless File.file?(File.join(destination, framework, 'Info.plist'))
           url = "https://github.com/sendbird/#{repo}/releases/download/#{version}/#{framework}.zip"
           download(vendor, destination, framework, url, sha)
         end
-        File.join('Vendor', sha, framework)
       end
     end
+    paths
   end
 
   def self.download(vendor, destination, framework, url, sha)
