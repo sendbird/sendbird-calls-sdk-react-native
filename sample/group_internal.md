@@ -21,7 +21,7 @@ yarn --cwd sample install
 yarn pods
 ```
 
-On macOS, the first pod installation downloads the pinned iOS frameworks. Subsequent installations reuse the verified archives. On other platforms, `yarn pods` skips iOS setup.
+On macOS, the root `yarn install` downloads and verifies the pinned iOS frameworks. `yarn pods` reuses the cached archives and downloads any missing or invalid archive. On other platforms, `yarn pods` skips iOS setup.
 
 _NOTE : The below libraries were installed for GroupCall._
 
