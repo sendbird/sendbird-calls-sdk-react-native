@@ -51,6 +51,7 @@ This section shows the prerequisites you need to check to use Sendbird Calls SDK
 
 - React-Native 0.60 or higher
 - iOS 14.0 or higher
+  - iOS Simulator builds require `arm64`. The SDK does not support `x86_64` simulator builds, including those on Intel Macs.
 - Android 5.0 (API level 21) or higher
 
 ### SDK dependencies
