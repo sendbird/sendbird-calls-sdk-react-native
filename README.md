@@ -63,7 +63,7 @@ This section shows the prerequisites you need to check to use Sendbird Calls SDK
 
 ### SDK dependencies
 
-- [Sendbird Calls SDK for iOS](https://github.com/sendbird/sendbird-calls-ios), installed by CocoaPods. During `pod install`, the RN SDK downloads the pinned Calls and WebRTC XCFrameworks from GitHub Releases, verifies their SHA-256 checksums, and caches them in the installed npm package directory.
+- [Sendbird Calls SDK for iOS](https://github.com/sendbird/sendbird-calls-ios), installed by CocoaPods. The npm package includes both the Calls and WebRTC XCFrameworks. CocoaPods links the copies installed with the JavaScript dependencies.
 - [Sendbird Calls SDK for Android](https://github.com/sendbird/sendbird-calls-android), which can be integrated by `Gradle`
 
 <br />
@@ -113,7 +113,7 @@ npm i @sendbird/calls-react-native
 npx pod-install
 ```
 
-On iOS, run `pod install` after installing or updating JavaScript dependencies, including in CI when the Pods cache is restored. Package managers can remove `node_modules/@sendbird/calls-react-native/Vendor`, which Xcode uses during the build. CocoaPods needs write access to this location when a pinned framework is missing, including on a fresh install or after a framework version change. If both pinned frameworks are already cached, the package can be read-only.
+Run `pod install` after adding or upgrading the SDK to integrate the included frameworks. Reinstalling the same npm package also restores both frameworks. For the sample app in a source checkout, run `yarn pods` to prepare the frameworks and install the pods.
 
 ### Upgrading an iOS app from 1.2.0 or earlier
 
@@ -137,7 +137,7 @@ If either pod remains in the app target, `pod install` fails with the following 
 
 ### Audio recovery on iOS
 
-The RN SDK installs Sendbird Calls for iOS 1.13.0 and WebRTC 1.12.0 during `pod install`. The iOS app must target iOS 14.0 or later.
+The RN SDK bundles Sendbird Calls for iOS 1.13.0 and WebRTC 1.12.0 in the npm package. The iOS app must target iOS 14.0 or later.
 
 Automatic recovery is off by default. To enable it, call `SendbirdCalls.ios_setAudioAutoRecovery(true)`. Pass `false` to turn it off. The setting returns to off when the React Native runtime reloads, so set it from JavaScript on each startup. Restarting audio may briefly interrupt playback and recording.
 

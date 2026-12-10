@@ -1,5 +1,4 @@
 require "json"
-require_relative "ios/install-frameworks"
 
 package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
@@ -24,9 +23,7 @@ Pod::Spec.new do |s|
     core.exclude_files = "ios/ScreenShare/Broadcast/RNSBScreenShareBroadcastHandler.swift"
     core.dependency "React-Core"
     core.ios.deployment_target = "14.0"
-    # CocoaPods runs prepare_command for a local pod only when the pod is added or changed,
-    # so it would not restore the frameworks after node_modules is reinstalled.
-    core.vendored_frameworks = SendbirdCallsFrameworks.install(__dir__)
+    core.vendored_frameworks = "Vendor/SendBirdCalls.xcframework", "Vendor/WebRTC.xcframework"
     # SendBirdCalls.xcframework has no x86_64 simulator slice. Release and generic simulator builds
     # request arm64 and x86_64 even on Apple Silicon, so exclude x86_64 from this pod and the app.
     sim_arm64_only = { "EXCLUDED_ARCHS[sdk=iphonesimulator*]" => "$(inherited) x86_64" }

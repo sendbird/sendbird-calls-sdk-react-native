@@ -75,25 +75,38 @@ jobs:
       - name: Build package
         run: yarn build
 
+      - name: Pack SDK with iOS frameworks
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packed-sdk
+          path: ${{ runner.temp }}/sendbird-calls-react-native-*.tgz
+          retention-days: 1
+
   ios-podspec:
+    needs: build-package
     runs-on: macos-latest
     timeout-minutes: 10
     env:
       LANG: en_US.UTF-8
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packed-sdk
 
-      # Evaluating the podspec downloads both pinned XCFrameworks and verifies their SHA-256.
-      # CocoaPods prints podspec errors to stdout, so show the captured output when it fails.
-      - name: Evaluate podspec
+      - name: Evaluate packaged podspec
         run: |
+          tar -xzf sendbird-calls-react-native-*.tgz
+          chmod -R a-w package
+          cd package
           pod ipc spec sendbird-calls-react-native.podspec > "$RUNNER_TEMP/spec.json" || {
             cat "$RUNNER_TEMP/spec.json"
             exit 1
           }
 
       - name: Check vendored frameworks
+        working-directory: package
         run: |
           ruby -rjson -e '
             spec = JSON.parse(File.read(ARGV[0]))
@@ -105,12 +118,3 @@ jobs:
             end
             puts frameworks
           ' "$RUNNER_TEMP/spec.json"
-
-      - name: Reuse a read-only framework cache without a lock file
-        run: |
-          mv Vendor/.lock "$RUNNER_TEMP/vendor.lock"
-          chmod -R a-w Vendor
-          trap 'chmod -R u+w Vendor' EXIT
-          pod ipc spec sendbird-calls-react-native.podspec > "$RUNNER_TEMP/cached-spec.json"
-          cmp "$RUNNER_TEMP/spec.json" "$RUNNER_TEMP/cached-spec.json"
-          test ! -e Vendor/.lock
