@@ -1,22 +1,19 @@
+import type { SendbirdError } from '../libs/SendbirdError';
 import type { AudioDevice, AudioDeviceChangedInfo, RecordingStatus, VideoDevice } from './Media';
 import type { NativeDirectCallModule } from './NativeModule';
 import { JSMediaDeviceControl } from './NativeModule';
 import type { User } from './User';
 import type { AsJSDirectCall, AsJSInterface } from './index';
 
-/** The underlying iOS audio device error. */
-export interface AudioStartError {
-  errorCode: number;
-  errorMessage: string;
-}
-
 export interface SendbirdCallListener {
   /**
-   * Playout and recording can each report a start failure.
+   * Called when the iOS audio device fails to start. Playout and recording can each report a failure.
+   * `error.code` is the native OSStatus and `error.message` is the native error description.
+   *
    * @platform iOS
-   * @since Calls iOS SDK 1.13.0
+   * @since 1.3.0
    */
-  onAudioStartFailed?: (error: AudioStartError) => void;
+  onAudioStartFailed?: (error: SendbirdError) => void;
 
   /**
    * Called when received dialing.
@@ -29,8 +26,9 @@ export interface SendbirdCallListener {
 export interface DirectCallListener {
   /**
    * Called once per detected audio stall on this direct call.
+   *
    * @platform iOS
-   * @since Calls iOS SDK 1.13.0
+   * @since 1.3.0
    */
   onAudioStallDetected?: (call: DirectCallProperties) => void;
 

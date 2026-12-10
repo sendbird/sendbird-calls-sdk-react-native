@@ -18,6 +18,7 @@ import { DirectCallLogListQuery, RoomListQuery } from './BridgedQuery';
 import { DirectCall } from './DirectCall';
 import NativeBinder, { CallsEvent, DefaultEventType } from './NativeBinder';
 import { Room } from './Room';
+import { SendbirdError } from './SendbirdError';
 
 /**
  * SendbirdCallsModule class for SendbirdCalls
@@ -229,7 +230,8 @@ export default class SendbirdCallsModule implements SendbirdCallsJavascriptSpec 
           this.Logger.info('[SendbirdCalls]', 'onRinging', data.callId);
           this._sendbirdCallListener?.onRinging(data);
         } else if (type === DefaultEventType.ON_AUDIO_START_FAILED) {
-          this._sendbirdCallListener?.onAudioStartFailed?.(data);
+          this.Logger.info('[SendbirdCalls]', 'onAudioStartFailed', data.errorCode, data.errorMessage);
+          this._sendbirdCallListener?.onAudioStartFailed?.(new SendbirdError(data.errorMessage, data.errorCode));
         }
       });
     }
@@ -361,8 +363,9 @@ export default class SendbirdCallsModule implements SendbirdCallsJavascriptSpec 
 
   /**
    * Enables automatic audio recovery. Disabled by default.
+   *
    * @platform iOS
-   * @since Calls iOS SDK 1.13.0
+   * @since 1.3.0
    */
   public ios_setAudioAutoRecovery = (enabled: boolean): void => {
     if (Platform.OS === 'ios') this.binder.nativeModule.setAudioAutoRecovery(enabled);
@@ -370,8 +373,9 @@ export default class SendbirdCallsModule implements SendbirdCallsJavascriptSpec 
 
   /**
    * Requests an audio restart for ongoing calls.
+   *
    * @platform iOS
-   * @since Calls iOS SDK 1.13.0
+   * @since 1.3.0
    */
   public ios_recoverAudio = (): void => {
     if (Platform.OS === 'ios') this.binder.nativeModule.recoverAudio();

@@ -1,13 +1,7 @@
 /* eslint-disable */
 import { NativeEventEmitter, NativeModules } from 'react-native';
 
-import type {
-  AsNativeInterface,
-  AudioStartError,
-  DirectCallProperties,
-  RoomProperties,
-  SendbirdCallsNativeSpec,
-} from '../types';
+import type { AsNativeInterface, DirectCallProperties, RoomProperties, SendbirdCallsNativeSpec } from '../types';
 import { LINKING_ERROR } from '../utils/constants';
 import { convertDirectCallPropsNTJ, convertGroupCallPropsNTJ } from '../utils/converter';
 import { Logger } from '../utils/logger';
@@ -70,7 +64,7 @@ export enum GroupCallEventType {
 
 type EventData = {
   [DefaultEventType.ON_RINGING]: DirectCallProperties;
-  [DefaultEventType.ON_AUDIO_START_FAILED]: AudioStartError;
+  [DefaultEventType.ON_AUDIO_START_FAILED]: { errorCode: number; errorMessage: string };
 } & Record<DirectCallEventType, DirectCallProperties> &
   Record<GroupCallEventType, RoomProperties>;
 
@@ -100,6 +94,10 @@ export default class NativeBinder {
       // Native -> JS
       this._nativeEventEmitter.addListener(event, ({ eventType, data, additionalData }: NativeEvent) => {
         if (eventType === DefaultEventType.ON_AUDIO_START_FAILED) {
+          Logger.info(
+            '[NativeBinder] Receive events from native module: ',
+            [event, eventType, data.errorCode].join(' ++ '),
+          );
           this.jsEventEmitter.emit(event, { type: eventType, data });
           return;
         }

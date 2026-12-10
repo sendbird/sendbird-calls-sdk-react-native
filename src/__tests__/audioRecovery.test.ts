@@ -1,8 +1,16 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { DeviceEventEmitter, NativeModules, Platform } from 'react-native';
 
 import { DirectCall } from '../libs/DirectCall';
-import NativeBinder, { CallsEvent, DefaultEventType, DirectCallEventType } from '../libs/NativeBinder';
+import NativeBinder, {
+  CallsEvent,
+  DefaultEventType,
+  DirectCallEventType,
+  GroupCallEventType,
+} from '../libs/NativeBinder';
 import SendbirdCallsModule from '../libs/SendbirdCallsModule';
+import { SendbirdError } from '../libs/SendbirdError';
 import type { DirectCallProperties } from '../types';
 
 jest.mock('react-native', () => {
@@ -46,19 +54,43 @@ it('dispatches explicit recovery requests on iOS and returns void on both platfo
   expect(native.recoverAudio).toHaveBeenCalledTimes(1);
 });
 
-it('delivers each start error unchanged and keeps ringing on its existing path', () => {
+it('uses the event names that the iOS bridge emits', () => {
+  const swift = readFileSync(join(__dirname, '../../ios/Helpers/CallsEvents.swift'), 'utf8');
+  const nativeEventTypes = (enumName: string, eventName: CallsEvent) => {
+    expect(swift).toContain(`return "${eventName}"`);
+    const body = new RegExp(`enum ${enumName}: String, CaseIterable \\{([^}]*)\\}`).exec(swift)?.[1] ?? '';
+    // An explicit raw value would change the emitted name without changing the case name.
+    expect(body).not.toContain('=');
+    const cases = body.match(/case \w+/g) ?? [];
+    return cases.map((line) => `${eventName}.${line.replace('case ', '')}`).sort();
+  };
+  expect(nativeEventTypes('DefaultEventType', CallsEvent.DEFAULT)).toEqual(Object.values(DefaultEventType).sort());
+  expect(nativeEventTypes('DirectCallEventType', CallsEvent.DIRECT_CALL)).toEqual(
+    Object.values(DirectCallEventType).sort(),
+  );
+  expect(nativeEventTypes('GroupCallEventType', CallsEvent.GROUP_CALL)).toEqual(
+    Object.values(GroupCallEventType).sort(),
+  );
+});
+
+it('delivers each start error as a SendbirdError and keeps ringing on its existing path', () => {
   const calls = new SendbirdCallsModule(new NativeBinder());
   const onAudioStartFailed = jest.fn();
   const onRinging = jest.fn();
   calls.setListener({ onAudioStartFailed, onRinging });
   calls.initialize('test-app');
-  const error = { errorCode: -1, errorMessage: 'Cannot start audio' };
+  const payload = { errorCode: 2003329396, errorMessage: 'Cannot start audio' };
   for (let i = 0; i < 2; i++) {
-    DeviceEventEmitter.emit(CallsEvent.DEFAULT, { eventType: DefaultEventType.ON_AUDIO_START_FAILED, data: error });
+    DeviceEventEmitter.emit(CallsEvent.DEFAULT, { eventType: DefaultEventType.ON_AUDIO_START_FAILED, data: payload });
   }
   DeviceEventEmitter.emit(CallsEvent.DEFAULT, { eventType: DefaultEventType.ON_RINGING, data: { callId: 'ringing' } });
   jest.runAllTimers();
-  expect(onAudioStartFailed.mock.calls).toStrictEqual([[error], [error]]);
+  expect(onAudioStartFailed).toHaveBeenCalledTimes(2);
+  for (const [error] of onAudioStartFailed.mock.calls) {
+    expect(error).toBeInstanceOf(SendbirdError);
+    expect(error.code).toBe(payload.errorCode);
+    expect(error.message).toBe(payload.errorMessage);
+  }
   expect(onRinging).toHaveBeenCalledWith(expect.objectContaining({ callId: 'ringing' }));
 });
 

@@ -87,6 +87,14 @@ extension RNSendbirdCalls {
 
 // MARK: Common
 extension RNSendbirdCalls {
+    @objc func setAudioAutoRecovery(_ enabled: Bool) {
+        module.setAudioAutoRecovery(enabled)
+    }
+
+    @objc func recoverAudio() {
+        module.recoverAudio()
+    }
+
     @objc func setLoggerLevel(_ level: String) {
         module.setLoggerLevel(level)
     }

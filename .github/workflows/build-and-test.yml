@@ -74,3 +74,34 @@ jobs:
 
       - name: Build package
         run: yarn build
+
+  ios-podspec:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    env:
+      LANG: en_US.UTF-8
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Evaluating the podspec downloads both pinned XCFrameworks and verifies their SHA-256.
+      # CocoaPods prints podspec errors to stdout, so show the captured output when it fails.
+      - name: Evaluate podspec
+        run: |
+          pod ipc spec sendbird-calls-react-native.podspec > "$RUNNER_TEMP/spec.json" || {
+            cat "$RUNNER_TEMP/spec.json"
+            exit 1
+          }
+
+      - name: Check vendored frameworks
+        run: |
+          ruby -rjson -e '
+            spec = JSON.parse(File.read(ARGV[0]))
+            core = spec.fetch("subspecs").find { |subspec| subspec["name"] == "Core" }
+            frameworks = Array(core["vendored_frameworks"])
+            abort "Expected 2 vendored frameworks, got #{frameworks.inspect}" unless frameworks.size == 2
+            frameworks.each do |framework|
+              abort "Missing #{framework}" unless File.file?(File.join(framework, "Info.plist"))
+            end
+            puts frameworks
+          ' "$RUNNER_TEMP/spec.json"

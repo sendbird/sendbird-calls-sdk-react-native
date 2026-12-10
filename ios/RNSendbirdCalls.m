@@ -4,7 +4,7 @@
 #import <React/RCTBridgeModule.h>
 #import <React/RCTViewManager.h>
 #import <React/RCTEventEmitter.h>
-#import <SendBirdCalls/SendBirdCalls-Swift.h>
+
 
 @interface RCT_EXTERN_MODULE(RNSendbirdCalls, NSObject)
 
@@ -44,15 +44,10 @@ RCT_EXTERN_METHOD(queryRelease
 
 
 // MARK: - SendbirdCalls: Common
-RCT_EXPORT_METHOD(setAudioAutoRecovery:(BOOL)enabled)
-{
-    [SBCSendBirdCall setAudioAutoRecoveryEnabled:enabled];
-}
+RCT_EXTERN_METHOD(setAudioAutoRecovery
+                  : (BOOL)enabled)
 
-RCT_EXPORT_METHOD(recoverAudio)
-{
-    [SBCSendBirdCall recoverAudio];
-}
+RCT_EXTERN_METHOD(recoverAudio)
 
 RCT_EXTERN_METHOD(setLoggerLevel
                   : (NSString *)level)

@@ -49,6 +49,9 @@ class CallsModule: SendBirdCallDelegate {
         SendBirdCall.removeDirectCallSound(forType: .reconnected)
         SendBirdCall.removeDirectCallSound(forType: .reconnecting)
 
+        // The native setting outlives the JS runtime. Reset it so a reload starts from the documented default.
+        SendBirdCall.setAudioAutoRecovery(isEnabled: false)
+
         directCallModule.screenShareManager.cleanup()
 
         if(initialized){
@@ -60,7 +63,7 @@ class CallsModule: SendBirdCallDelegate {
         }
     }
 
-    @objc func didFailToStartAudio(error: Error) {
+    func didFailToStartAudio(error: Error) {
         let error = error as NSError
         DispatchQueue.main.async {
             CallsEvents.shared.sendEvent(.default(.onAudioStartFailed), [
@@ -79,6 +82,14 @@ class CallsModule: SendBirdCallDelegate {
 
 // MARK: CommonModule extension
 extension CallsModule: CallsCommonModuleProtocol {
+    func setAudioAutoRecovery(_ enabled: Bool) {
+        commonModule.setAudioAutoRecovery(enabled)
+    }
+
+    func recoverAudio() {
+        commonModule.recoverAudio()
+    }
+
     func setLoggerLevel(_ level: String) {
         commonModule.setLoggerLevel(level)
     }

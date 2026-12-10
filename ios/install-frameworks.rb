@@ -30,8 +30,11 @@ module SendbirdCallsFrameworks
     Dir.mktmpdir('download-', vendor) do |tmp|
       zip = File.join(tmp, 'release.zip')
       warn "Downloading #{framework} from #{url}"
+      # The archives are under 20 MB each. Allow 15 minutes per archive, retries included,
+      # so a stalled transfer cannot hold the lock forever.
       unless system('curl', '--fail', '--silent', '--show-error', '--location', '--proto', '=https',
-                    '--proto-redir', '=https', '--retry', '2', '--output', zip, url)
+                    '--proto-redir', '=https', '--retry', '2', '--retry-max-time', '900',
+                    '--connect-timeout', '60', '--max-time', '900', '--output', zip, url)
         raise "Failed to download #{url}"
       end
       raise "SHA-256 mismatch for #{url}" unless Digest::SHA256.file(zip).hexdigest == sha
