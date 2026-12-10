@@ -31,7 +31,7 @@ The minimum requirements for Calls SDK for React-Native sample are:
 - yarn or npm
 - Xcode
 - Android Studio
-- Physical device (Android 21+, iOS 11+)
+- Physical device (Android 7.0 (API 24)+, iOS 15.1+)
 
 For more details on **installing and configuring the Calls SDK for React-Native**, refer to Calls for React-Native doc.
 

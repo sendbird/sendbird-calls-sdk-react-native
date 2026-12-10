@@ -52,6 +52,13 @@ This section shows the prerequisites you need to check to use Sendbird Calls SDK
 - React-Native 0.60 or higher
 - iOS 14.0 or higher
   - iOS Simulator builds require `arm64`. The SDK does not support `x86_64` simulator builds, including those on Intel Macs.
+  - The SDK excludes `x86_64` from simulator builds of your app target, so Release and generic simulator builds build only `arm64`.
+  - If another pod sets `EXCLUDED_ARCHS[sdk=iphonesimulator*]` to a different value, CocoaPods prints `Can't merge user_target_xcconfig` during `pod install` and drops the setting from your app target. Your app is then built for `x86_64` as well, the linker warns `found architecture 'arm64', required architecture 'x86_64'`, and the `x86_64` slice does not contain the SDK. In that case, build for `arm64` explicitly, for example:
+
+    ```shell
+    xcodebuild -workspace YourApp.xcworkspace -scheme YourApp -configuration Release \
+      -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build
+    ```
 - Android 5.0 (API level 21) or higher
 
 ### SDK dependencies
@@ -106,6 +113,20 @@ npm i @sendbird/calls-react-native
 npx pod-install
 ```
 
+### Upgrading an iOS app from 1.2.0 or earlier
+
+Starting with 1.3.0, the RN SDK links the Calls and WebRTC XCFrameworks directly and no longer depends on the `SendBirdCalls` pod.
+
+- If your Podfile declares `pod 'SendBirdCalls'` or `pod 'SendBirdWebRTC'`, remove those lines and run `pod install` again. You can keep `Podfile.lock`.
+- Remove them from the app target and from every extension target embedded in the app. A declaration left only in an extension target fails `pod install` only with dynamic frameworks. With static linkage it installs, but the extension links the old binaries.
+- The RN SDK cannot be installed in the same target as another pod that depends on either of these pods, such as `SendbirdLiveSDK`, which depends on `SendBirdWebRTC`.
+
+If either pod remains in the app target, `pod install` fails with the following error. When only `SendBirdWebRTC` is involved, the error lists `webrtc.xcframework` alone.
+
+```
+[!] The 'Pods-YourApp' target has frameworks with conflicting names: sendbirdcalls.xcframework and webrtc.xcframework.
+```
+
 <br />
 
 ## Configuring the application for the SDK
@@ -116,12 +137,16 @@ npx pod-install
 
 The RN SDK installs Sendbird Calls for iOS 1.13.0 and WebRTC 1.12.0 during `pod install`. The iOS app must target iOS 14.0 or later.
 
-Automatic recovery is off by default. To enable it for ongoing direct and group calls, call `SendbirdCalls.ios_setAudioAutoRecovery(true)`. Pass `false` to turn it off. Restarting audio may briefly interrupt playback and recording.
+Automatic recovery is off by default. To enable it, call `SendbirdCalls.ios_setAudioAutoRecovery(true)`. Pass `false` to turn it off. The setting returns to off when the React Native runtime reloads, so set it from JavaScript on each startup. Restarting audio may briefly interrupt playback and recording.
 
-Apps that manage their own audio session can leave automatic recovery off and call `SendbirdCalls.ios_recoverAudio()` after they finish using a different session category. The native SDK restores its audio configuration and requests a restart for ongoing calls. Both methods return `void`. Use the following callbacks to observe failures:
+When enabled, the SDK restarts audio after the audio device fails to start, for both direct and group calls. It also restarts audio when a direct call's audio stalls. Stall detection and `onAudioStallDetected` apply to direct calls only.
 
-- Add `onAudioStartFailed(error)` to the listener passed to `SendbirdCalls.setListener`. The error has a numeric `errorCode` (the native OSStatus) and a string `errorMessage`. Recording and playback can report separate errors for the same incident.
+Apps that manage their own audio session can leave automatic recovery off and call `SendbirdCalls.ios_recoverAudio()` after they finish using a different session category. The native SDK restores its audio configuration and requests a restart for ongoing direct and group calls. Both methods return `void`. Use the following callbacks to observe failures:
+
+- Add `onAudioStartFailed(error)` to the listener passed to `SendbirdCalls.setListener`. The error is a `SendbirdError`. Its `code` is the native OSStatus and its `message` is the native error description. Recording and playback can report separate errors for the same incident.
 - Add `onAudioStallDetected(call)` to `directCall.addListener` to receive a notification once per detected stall on that call.
+
+These APIs are for iOS only. On Android, `ios_setAudioAutoRecovery` and `ios_recoverAudio` return without doing anything, and the two callbacks are never called.
 
 Both callbacks are available whether automatic recovery is enabled or disabled. Starting with Calls iOS 1.13.0, SDK initialization also enables WebRTC’s iOS holding option. When an interruption ends, WebRTC can restart a running audio device. This behavior is independent of the automatic recovery setting.
 

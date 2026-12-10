@@ -11,6 +11,9 @@ import SendBirdCalls
 import PushKit
 
 protocol CallsCommonModuleProtocol {
+    func setAudioAutoRecovery(_ enabled: Bool)
+    func recoverAudio()
+
     func setLoggerLevel(_ level: String)
     
     func addDirectCallSound(_ type: String, _ fileName: String)
@@ -44,6 +47,14 @@ protocol CallsCommonModuleProtocol {
 }
 
 class CallsCommonModule: CallsBaseModule, CallsCommonModuleProtocol {
+    func setAudioAutoRecovery(_ enabled: Bool) {
+        SendBirdCall.setAudioAutoRecovery(isEnabled: enabled)
+    }
+
+    func recoverAudio() {
+        SendBirdCall.recoverAudio()
+    }
+
     func setLoggerLevel(_ level: String) {
         SBCLogger.setLoggerLevel(SBCLogger.Level(fromString: level))
     }
