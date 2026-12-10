@@ -105,16 +105,36 @@ jobs:
             exit 1
           }
 
-      - name: Check vendored frameworks
+      - name: Verify packaged iOS device and simulator binaries
         working-directory: package
         run: |
-          ruby -rjson -e '
-            spec = JSON.parse(File.read(ARGV[0]))
-            core = spec.fetch("subspecs").find { |subspec| subspec["name"] == "Core" }
-            frameworks = Array(core["vendored_frameworks"])
-            abort "Expected 2 vendored frameworks, got #{frameworks.inspect}" unless frameworks.size == 2
-            frameworks.each do |framework|
-              abort "Missing #{framework}" unless File.file?(File.join(framework, "Info.plist"))
-            end
-            puts frameworks
-          ' "$RUNNER_TEMP/spec.json"
+          python3 - "$RUNNER_TEMP/spec.json" <<'PY'
+          import json
+          import plistlib
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          spec = json.loads(Path(sys.argv[1]).read_text())
+          core = next(subspec for subspec in spec["subspecs"] if subspec["name"] == "Core")
+          frameworks = sorted(core["vendored_frameworks"])
+          if frameworks != ["Vendor/SendBirdCalls.xcframework", "Vendor/WebRTC.xcframework"]:
+              sys.exit(f"Unexpected vendored frameworks: {frameworks}")
+
+          for framework in map(Path, frameworks):
+              info = plistlib.loads((framework / "Info.plist").read_bytes())
+              binaries = {
+                  entry.get("SupportedPlatformVariant", "device"):
+                      framework / entry["LibraryIdentifier"] / entry["BinaryPath"]
+                  for entry in info["AvailableLibraries"] if entry["SupportedPlatform"] == "ios"
+              }
+              required = {"device", "simulator"}
+              if not required.issubset(binaries) or binaries["device"] == binaries["simulator"]:
+                  sys.exit(f"{framework}: expected distinct iOS device and simulator binaries")
+              for platform in ("device", "simulator"):
+                  binary = binaries[platform]
+                  if not binary.is_file():
+                      sys.exit(f"Missing {platform} binary: {binary}")
+                  subprocess.run(["xcrun", "lipo", binary, "-verify_arch", "arm64"], check=True)
+                  print(f"Verified {platform} arm64: {binary}")
+          PY
