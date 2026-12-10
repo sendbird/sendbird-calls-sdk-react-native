@@ -141,5 +141,12 @@ jobs:
                   if not binary.is_file():
                       sys.exit(f"Missing {platform} binary: {binary}")
                   subprocess.run(["xcrun", "lipo", binary, "-verify_arch", "arm64"], check=True)
+                  build = subprocess.check_output(
+                      ["xcrun", "vtool", "-arch", "arm64", "-show-build", binary], text=True
+                  )
+                  platforms = [line.split()[1] for line in build.splitlines() if line.split()[:1] == ["platform"]]
+                  expected = "IOSSIMULATOR" if platform == "simulator" else "IOS"
+                  if platforms != [expected]:
+                      sys.exit(f"{binary}: expected arm64 platform {expected}, found {platforms}")
                   print(f"Verified {platform} arm64: {binary}")
           PY

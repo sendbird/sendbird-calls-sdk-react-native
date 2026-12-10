@@ -2,7 +2,6 @@
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-# The source sample passes a cache directory. npm prepack uses a fresh staging area.
 work_dir=${1:-${TMPDIR:-/tmp}}
 mkdir -p "$work_dir"
 stage=$(mktemp -d "$work_dir/prepare-ios.XXXXXX")

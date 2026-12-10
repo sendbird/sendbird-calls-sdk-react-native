@@ -24,8 +24,8 @@
     "!**/__mocks__"
   ],
   "scripts": {
-    "prepack": "sh scripts/prepare-ios-frameworks.sh",
-    "prepare": "yarn generate-version",
+    "prepack": "sh scripts/prepare-ios-frameworks.sh Vendor/.archives",
+    "prepare": "node scripts/prepare.js",
     "docs": "typedoc src/index.ts --excludeInternal --excludePrivate --excludeProtected",
     "test": "jest",
     "test:build": "yarn build && yarn clean",
@@ -93,7 +93,6 @@
     "@types/react-native": "^0.73.0",
     "@typescript-eslint/eslint-plugin": "^5.19.0",
     "@typescript-eslint/parser": "^5.19.0",
-    "chalk": "4",
     "commitlint": "^11.0.0",
     "del-cli": "^4.0.1",
     "eslint": "^8.57.1",

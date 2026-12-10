@@ -24,6 +24,17 @@ Pod::Spec.new do |s|
     core.dependency "React-Core"
     core.ios.deployment_target = "14.0"
     core.vendored_frameworks = "Vendor/SendBirdCalls.xcframework", "Vendor/WebRTC.xcframework"
+    # CocoaPods preserves source permissions when copying WebRTC and then strips its simulator binary.
+    core.script_phase = {
+      :name => 'Prepare WebRTC for simulator embedding',
+      :execution_position => :after_compile,
+      :script => <<~'SH'
+        if [ "$PLATFORM_NAME" = "iphonesimulator" ]; then
+          framework="${PODS_XCFRAMEWORKS_BUILD_DIR}/sendbird-calls-react-native/Core/WebRTC.framework"
+          chmod u+w "$framework" "$framework/WebRTC"
+        fi
+      SH
+    }
     # SendBirdCalls.xcframework has no x86_64 simulator slice. Release and generic simulator builds
     # request arm64 and x86_64 even on Apple Silicon, so exclude x86_64 from this pod and the app.
     sim_arm64_only = { "EXCLUDED_ARCHS[sdk=iphonesimulator*]" => "$(inherited) x86_64" }

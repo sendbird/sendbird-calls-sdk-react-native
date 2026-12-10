@@ -113,7 +113,7 @@ npm i @sendbird/calls-react-native
 npx pod-install
 ```
 
-Run `pod install` after installing or reinstalling JavaScript dependencies. The npm package restores both frameworks. On RN 0.73.4, `pod install` also regenerates a React Native source file removed by `npm ci`. For the sample app in a source checkout, run `yarn pods` to prepare the frameworks and install the pods.
+Run `pod install` after installing or reinstalling JavaScript dependencies. The npm package restores both frameworks. On RN 0.73.4, `pod install` also regenerates a React Native source file removed by `npm ci`. When installing the SDK from Git or a local source directory on macOS, npm prepares the frameworks during dependency installation and needs access to GitHub Releases on the first run. For the sample app in a source checkout, run `yarn pods` to prepare the frameworks and install the pods.
 
 ### Upgrading an iOS app from 1.2.0 or earlier
 
