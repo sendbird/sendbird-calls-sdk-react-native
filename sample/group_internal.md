@@ -13,12 +13,15 @@ export const INITIAL_ROUTE: 'group-call' | 'direct-call' = 'group-call';
 
 ## Install packages
 
-You have to install dependencies before starting the project. (`node_modules` and `Pods`)
+Run these commands from the repository root to install the SDK dependencies and set up the sample.
 
 ```shell
-$ npm install
-$ npx pod-install
+yarn install
+yarn --cwd sample install
+yarn pods
 ```
+
+On macOS, the first pod installation downloads the pinned iOS frameworks. Subsequent installations reuse the verified archives. On other platforms, `yarn pods` skips iOS setup.
 
 _NOTE : The below libraries were installed for GroupCall._
 

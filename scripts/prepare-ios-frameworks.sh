@@ -2,8 +2,16 @@
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-stage=$(mktemp -d)
+# The source sample passes a cache directory. npm prepack uses a fresh staging area.
+work_dir=${1:-${TMPDIR:-/tmp}}
+mkdir -p "$work_dir"
+stage=$(mktemp -d "$work_dir/prepare-ios.XXXXXX")
+archive_dir=${1:-"$stage"}
 trap 'rm -rf "$stage"' EXIT
+
+verify_archive() {
+  printf '%s  %s\n' "$1" "$2" | shasum -a 256 --check --status
+}
 
 fetch_framework() {
   name=$1
@@ -13,12 +21,20 @@ fetch_framework() {
   framework="$name.xcframework"
   url="https://github.com/sendbird/$repo/releases/download/$version/$framework.zip"
 
-  echo "Preparing $framework $version" >&2
-  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-    --retry 2 --retry-max-time 900 --connect-timeout 60 --max-time 900 \
-    --output "$stage/$name.zip" "$url"
-  (cd "$stage" && printf '%s  %s.zip\n' "$checksum" "$name" | shasum -a 256 --check >&2)
-  unzip -q "$stage/$name.zip" "$framework/*" -d "$stage"
+  archive="$archive_dir/$checksum.zip"
+
+  if [ ! -f "$archive" ] || ! verify_archive "$checksum" "$archive"; then
+    echo "Downloading $framework $version" >&2
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+      --retry 2 --retry-max-time 900 --connect-timeout 60 --max-time 900 \
+      --output "$stage/$name.zip" "$url"
+    if ! verify_archive "$checksum" "$stage/$name.zip"; then
+      echo "SHA-256 mismatch for $url" >&2
+      exit 1
+    fi
+    mv "$stage/$name.zip" "$archive"
+  fi
+  unzip -q "$archive" "$framework/*" -d "$stage"
   test -f "$stage/$framework/Info.plist"
 }
 

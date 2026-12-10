@@ -72,6 +72,11 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup
 
+      - name: Check that Linux sample setup skips iOS frameworks
+        run: |
+          yarn pods
+          test ! -e Vendor
+
       - name: Build package
         run: yarn build
 

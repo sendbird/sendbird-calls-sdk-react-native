@@ -37,12 +37,15 @@ For more details on **installing and configuring the Calls SDK for React-Native*
 
 ### Environment setup
 
-Install dependencies (`node_modules` and `Pods`)
+Run these commands from the repository root to install the SDK dependencies and set up the sample.
 
 ```shell
-$ yarn install
-$ npx pod-install
+yarn install
+yarn --cwd sample install
+yarn pods
 ```
+
+On macOS, the first pod installation downloads the pinned iOS frameworks. Subsequent installations reuse the verified archives. On other platforms, `yarn pods` skips iOS setup.
 
 <br />
 
