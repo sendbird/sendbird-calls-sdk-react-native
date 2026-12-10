@@ -117,6 +117,9 @@ jobs:
       - name: Build package
         run: yarn build
 
+      - name: Prepare and verify iOS frameworks
+        run: sh scripts/prepare-ios-frameworks.sh Vendor/.archives
+
       - name: Run release-it
         env:
           VERSION: ${{ github.event.inputs.version }}
