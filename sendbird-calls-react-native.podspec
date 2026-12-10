@@ -25,23 +25,28 @@ Pod::Spec.new do |s|
     core.dependency "React-Core"
     core.ios.deployment_target = "14.0"
     core.vendored_frameworks = "Vendor/SendBirdCalls.xcframework", "Vendor/WebRTC.xcframework"
-    # CocoaPods preserves source permissions; stripping and signing need writable framework copies.
+    framework_dir = '${PODS_XCFRAMEWORKS_BUILD_DIR}/sendbird-calls-react-native/Core'
+    # A CocoaPods recopy removes these stamps. The embed phase excludes Headers from the app.
+    stamps = %w[SendBirdCalls WebRTC].map { |name| "#{framework_dir}/#{name}.framework/Headers/.sendbird-embed-ready" }
     core.script_phase = {
       :name => 'Prepare Calls frameworks for embedding',
       :execution_position => :after_compile,
-      :input_files => ['${PODS_XCFRAMEWORKS_BUILD_DIR}'],
-      :output_files => ['${DERIVED_FILE_DIR}/sendbird-framework-permissions.stamp'],
+      :output_files => stamps,
       :script => <<~'SH'
         set -eu
-        for name in SendBirdCalls WebRTC; do
-          framework="$SCRIPT_INPUT_FILE_0/sendbird-calls-react-native/Core/$name.framework"
-          for path in "$framework" "$framework/$name"; do
-            if [ -e "$path" ] && [ ! -w "$path" ]; then
-              chmod u+w "$path"
-            fi
-          done
+        for stamp in "$SCRIPT_OUTPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_1"; do
+          headers=$(dirname "$stamp")
+          framework=$(dirname "$headers")
+          binary="$framework/$(basename "$framework" .framework)"
+          if [ -d "$headers" ] && [ -f "$binary" ]; then
+            for path in "$framework" "$binary" "$headers"; do
+              if [ ! -w "$path" ]; then
+                chmod u+w "$path"
+              fi
+            done
+            touch "$stamp"
+          fi
         done
-        touch "$SCRIPT_OUTPUT_FILE_0"
       SH
     }
     # SendBirdCalls.xcframework has no x86_64 simulator slice. Release and generic simulator builds
