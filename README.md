@@ -80,6 +80,8 @@ npm i @sendbird/calls-react-native
 npx pod-install
 ```
 
+On iOS, run `pod install` after installing or updating JavaScript dependencies, including in CI when the Pods cache is restored. Package managers can remove `node_modules/@sendbird/calls-react-native/Vendor`, which Xcode uses during the build. CocoaPods needs write access to this location when a pinned framework is missing, including on a fresh install or after a framework version change. If both pinned frameworks are already cached, the package can be read-only.
+
 ### Upgrading an iOS app from 1.2.0 or earlier
 
 Starting with 1.3.0, the RN SDK links the Calls and WebRTC XCFrameworks directly and no longer depends on the `SendBirdCalls` pod.

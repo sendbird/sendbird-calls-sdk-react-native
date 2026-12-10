@@ -105,3 +105,12 @@ jobs:
             end
             puts frameworks
           ' "$RUNNER_TEMP/spec.json"
+
+      - name: Reuse a read-only framework cache without a lock file
+        run: |
+          mv Vendor/.lock "$RUNNER_TEMP/vendor.lock"
+          chmod -R a-w Vendor
+          trap 'chmod -R u+w Vendor' EXIT
+          pod ipc spec sendbird-calls-react-native.podspec > "$RUNNER_TEMP/cached-spec.json"
+          cmp "$RUNNER_TEMP/spec.json" "$RUNNER_TEMP/cached-spec.json"
+          test ! -e Vendor/.lock
