@@ -1,5 +1,33 @@
 # Changelog
 
+# [1.3.0](https://github.com/sendbird/sendbird-calls-sdk-react-native/compare/v1.2.0...v1.3.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** add missing write permissions for publish workflow ([58ca5f5](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/58ca5f56e3aba25e82eeb26d9347bafb0d5eef04))
+* remove unused Ruby bundle for SECURE-6250 and SECURE-6297 ([0e59bd7](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/0e59bd7dca8a93986dc11e542b8bdb08b78b0393))
+* **security:** patch markdown-it and CI Node CA trust ([b50f6fd](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/b50f6fd8c2d54e021a3ee8b19569fbc52024e139))
+* upgrade @babel/plugin-transform-modules-systemjs to ^7.29.4 (GHSA-fv7c-fp4j-7gwp) ([268c81a](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/268c81a24aacde56dd8f20ba050ba61542f2de99))
+* upgrade @react-native-community/cli to 20.1.3 to fix fast-xml-parser CVEs ([5440127](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/5440127d0f431efe5fa8c82e8a6a57e726c3fce7))
+* upgrade fast-xml-parser to 4.5.4 for XML Entity Expansion vulnerability ([3775e86](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/3775e86451a3bbe25a4a6b2e088898be74ad5219))
+* upgrade handlebars to 4.7.9 to address CVE-2026-33941 ([035cac2](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/035cac289a1d9e05f551e45ee46609a967be6529))
+* upgrade js-yaml for SECURE-4451 and SECURE-4494 ([13885cd](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/13885cd1fe1cac13ed26ae20a5bca7c127547dc9))
+* upgrade js-yaml to 3.15.0 / 4.3.0 (CVE-2026-59869) ([f4bf758](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/f4bf75813be6b11569558a7bd001f2de76bcdc7e))
+* upgrade js-yaml to 3.15.2 / 4.3.2 (CVE-2026-84375) ([9236804](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/92368048b99fdf3ddcc19b4411d51dad4e0b966a))
+
+
+### Features
+
+* **ios:** add audio recovery and bundle Calls frameworks ([#84](https://github.com/sendbird/sendbird-calls-sdk-react-native/issues/84)) ([3562afb](https://github.com/sendbird/sendbird-calls-sdk-react-native/commit/3562afb68263086d23688208f001bbb18308103d))
+
+
+### BREAKING CHANGES
+
+* **ios:** Apps using Calls must set their minimum iOS deployment target to 14.0 (previously 12.0).
+* **ios:** iOS Simulator builds require `arm64`. Intel Mac (`x86_64`) simulators are no longer supported.
+* **ios:** If your Podfile explicitly declares `SendBirdCalls` or `SendBirdWebRTC`, remove those declarations from the app and its embedded extension targets, then run `pod install`.
+
 # [1.2.0](https://github.com/sendbird/sendbird-calls-sdk-react-native/compare/v1.1.11...v1.2.0) (2026-02-19)
 
 
