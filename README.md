@@ -120,6 +120,7 @@ Run `pod install` after installing or reinstalling JavaScript dependencies. The 
 
 Starting with 1.3.0, the RN SDK links the Calls and WebRTC XCFrameworks directly and no longer depends on the `SendBirdCalls` pod.
 
+- Only apps that previously excluded `arm64` from iOS Simulator builds need to update their architecture settings. In the Xcode project or app target where the exclusion is set, remove `arm64` from `EXCLUDED_ARCHS[sdk=iphonesimulator*]`.
 - If your Podfile declares `pod 'SendBirdCalls'` or `pod 'SendBirdWebRTC'`, remove those lines and run `pod install` again. You can keep `Podfile.lock`.
 - Remove them from the app target and from every extension target embedded in the app. A declaration left only in an extension target fails `pod install` only with dynamic frameworks. With static linkage it installs, but the extension links the old binaries.
 - The RN SDK cannot be installed in the same target as another pod that depends on either of these pods, such as `SendbirdLiveSDK`, which depends on `SendBirdWebRTC`.
