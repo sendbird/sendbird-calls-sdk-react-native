@@ -1,5 +1,11 @@
 # Changelog
 
+### iOS compatibility changes in 1.3.0
+
+* **Minimum iOS version:** The Calls app target now requires iOS 14.0 (previously 12.0). If your app targets an earlier version, raise its deployment target in both the Podfile and Xcode.
+* **Simulator architecture:** The SDK supports only `arm64` iOS Simulator builds. Apps using Calls can run in the simulator on Apple Silicon Macs. Intel Mac simulators (`x86_64`) are no longer supported.
+* **CocoaPods migration:** The npm package now bundles the Calls and WebRTC XCFrameworks. If your Podfile explicitly declares `pod 'SendBirdCalls'` or `pod 'SendBirdWebRTC'`, remove those declarations from the app and its embedded extension targets, then run `pod install`. React Native autolinking handles both frameworks without additional pod declarations. See the [iOS upgrade guide](README.md#upgrading-an-ios-app-from-120-or-earlier) for conflicts with other pods.
+
 # [1.2.0](https://github.com/sendbird/sendbird-calls-sdk-react-native/compare/v1.1.11...v1.2.0) (2026-02-19)
 
 
