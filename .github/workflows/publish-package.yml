@@ -122,6 +122,7 @@ jobs:
 
       - name: Run release-it
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ github.event.inputs.version }}
           RELEASE_TYPE: ${{ github.event.inputs.release-type }}
         run: |
@@ -139,6 +140,7 @@ jobs:
           yarn release-it $VERSION \
             --ci \
             --no-git.requireCleanWorkingDir \
+            --npm.skipChecks \
             --npm.tag=$NPM_TAG \
             --github.release \
             --github.releaseName="v${VERSION}" \
