@@ -173,6 +173,10 @@ export class DirectCall implements DirectCallProperties, DirectCallMethods {
 
       this._updateInternal(data);
       switch (type) {
+        case DirectCallEventType.ON_AUDIO_STALL_DETECTED: {
+          listener.onAudioStallDetected?.(this);
+          break;
+        }
         case DirectCallEventType.ON_ESTABLISHED: {
           listener.onEstablished?.(this);
           break;

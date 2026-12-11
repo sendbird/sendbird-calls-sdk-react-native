@@ -27,9 +27,11 @@ export enum CallsEvent {
 
 export enum DefaultEventType {
   ON_RINGING = 'sendbird.call.default.onRinging',
+  ON_AUDIO_START_FAILED = 'sendbird.call.default.onAudioStartFailed',
 }
 
 export enum DirectCallEventType {
+  ON_AUDIO_STALL_DETECTED = 'sendbird.call.direct.onAudioStallDetected',
   ON_ESTABLISHED = 'sendbird.call.direct.onEstablished',
   ON_CONNECTED = 'sendbird.call.direct.onConnected',
   ON_RECONNECTING = 'sendbird.call.direct.onReconnecting',
@@ -60,22 +62,16 @@ export enum GroupCallEventType {
   ON_CUSTOM_ITEMS_DELETED = 'sendbird.call.group.onCustomItemsDeleted',
 }
 
-type MakeEventUnionMember<Type, Data> = {
-  eventType: Type;
-  data: AsNativeInterface<Data>;
-  convertedData: Data;
-  additionalData?: Record<string, any>;
-};
+type EventData = {
+  [DefaultEventType.ON_RINGING]: DirectCallProperties;
+  [DefaultEventType.ON_AUDIO_START_FAILED]: { errorCode: number; errorMessage: string };
+} & Record<DirectCallEventType, DirectCallProperties> &
+  Record<GroupCallEventType, RoomProperties>;
 
-type EventUnion =
-  | MakeEventUnionMember<DefaultEventType, DirectCallProperties>
-  | MakeEventUnionMember<DirectCallEventType, DirectCallProperties>
-  | MakeEventUnionMember<GroupCallEventType, RoomProperties>;
-
-type EventType = EventUnion['eventType'];
-type ExtractData<T extends EventType, U extends EventUnion = EventUnion> = U extends { eventType: T }
-  ? U['convertedData']
-  : never;
+type EventType = keyof EventData;
+type NativeEvent = {
+  [K in EventType]: { eventType: K; data: AsNativeInterface<EventData[K]>; additionalData?: Record<string, any> };
+}[EventType];
 
 export default class NativeBinder {
   private _nativeModule: SendbirdCallsNativeSpec = NativeModule ?? NoopModuleProxy;
@@ -96,38 +92,44 @@ export default class NativeBinder {
       Logger.info('[NativeBinder] Add native event listener:', event);
 
       // Native -> JS
-      this._nativeEventEmitter.addListener(
-        event,
-        ({ eventType, data, additionalData }: Omit<EventUnion, 'convertedData'>) => {
+      this._nativeEventEmitter.addListener(event, ({ eventType, data, additionalData }: NativeEvent) => {
+        if (eventType === DefaultEventType.ON_AUDIO_START_FAILED) {
           Logger.info(
             '[NativeBinder] Receive events from native module: ',
-            [
-              event,
-              eventType,
-              event === CallsEvent.GROUP_CALL
-                ? (data as AsNativeInterface<RoomProperties>).roomId
-                : (data as AsNativeInterface<DirectCallProperties>).callId,
-              additionalData && JSON.stringify(additionalData).slice(0, 30) + '...',
-            ].join(' ++ '),
+            [event, eventType, data.errorCode].join(' ++ '),
           );
+          this.jsEventEmitter.emit(event, { type: eventType, data });
+          return;
+        }
 
-          if (event === CallsEvent.DIRECT_CALL || event === CallsEvent.DEFAULT) {
-            this.jsEventEmitter.emit(event, {
-              type: eventType,
-              data: convertDirectCallPropsNTJ(data as AsNativeInterface<DirectCallProperties>),
-              additionalData,
-            });
-          }
+        Logger.info(
+          '[NativeBinder] Receive events from native module: ',
+          [
+            event,
+            eventType,
+            event === CallsEvent.GROUP_CALL
+              ? (data as AsNativeInterface<RoomProperties>).roomId
+              : (data as AsNativeInterface<DirectCallProperties>).callId,
+            additionalData && JSON.stringify(additionalData).slice(0, 30) + '...',
+          ].join(' ++ '),
+        );
 
-          if (event === CallsEvent.GROUP_CALL) {
-            this.jsEventEmitter.emit(event, {
-              type: eventType,
-              data: convertGroupCallPropsNTJ(data as AsNativeInterface<RoomProperties>),
-              additionalData,
-            });
-          }
-        },
-      );
+        if (event === CallsEvent.DIRECT_CALL || event === CallsEvent.DEFAULT) {
+          this.jsEventEmitter.emit(event, {
+            type: eventType,
+            data: convertDirectCallPropsNTJ(data as AsNativeInterface<DirectCallProperties>),
+            additionalData,
+          });
+        }
+
+        if (event === CallsEvent.GROUP_CALL) {
+          this.jsEventEmitter.emit(event, {
+            type: eventType,
+            data: convertGroupCallPropsNTJ(data as AsNativeInterface<RoomProperties>),
+            additionalData,
+          });
+        }
+      });
     });
   }
 
@@ -140,8 +142,8 @@ export default class NativeBinder {
   }
 }
 
-type EventCallback<T extends EventType> = (data: {
-  type: T;
-  data: ExtractData<T>;
-  additionalData?: Record<string, any>;
-}) => void;
+type EventCallback<T extends EventType> = (
+  event: {
+    [K in T]: { type: K; data: EventData[K]; additionalData?: Record<string, any> };
+  }[T],
+) => void;

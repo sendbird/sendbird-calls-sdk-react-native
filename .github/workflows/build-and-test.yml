@@ -72,5 +72,81 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/setup
 
+      - name: Check that Linux sample setup skips iOS frameworks
+        run: |
+          yarn pods
+          test ! -e Vendor
+
       - name: Build package
         run: yarn build
+
+      - name: Pack SDK with iOS frameworks
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packed-sdk
+          path: ${{ runner.temp }}/sendbird-calls-react-native-*.tgz
+          retention-days: 1
+
+  ios-podspec:
+    needs: build-package
+    runs-on: macos-latest
+    timeout-minutes: 10
+    env:
+      LANG: en_US.UTF-8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packed-sdk
+
+      - name: Evaluate packaged podspec
+        run: |
+          tar -xzf sendbird-calls-react-native-*.tgz
+          chmod -R a-w package
+          cd package
+          pod ipc spec sendbird-calls-react-native.podspec > "$RUNNER_TEMP/spec.json" || {
+            cat "$RUNNER_TEMP/spec.json"
+            exit 1
+          }
+
+      - name: Verify packaged iOS device and simulator binaries
+        working-directory: package
+        run: |
+          python3 - "$RUNNER_TEMP/spec.json" <<'PY'
+          import json
+          import plistlib
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          spec = json.loads(Path(sys.argv[1]).read_text())
+          core = next(subspec for subspec in spec["subspecs"] if subspec["name"] == "Core")
+          frameworks = sorted(core["vendored_frameworks"])
+          if frameworks != ["Vendor/SendBirdCalls.xcframework", "Vendor/WebRTC.xcframework"]:
+              sys.exit(f"Unexpected vendored frameworks: {frameworks}")
+
+          for framework in map(Path, frameworks):
+              info = plistlib.loads((framework / "Info.plist").read_bytes())
+              binaries = {
+                  entry.get("SupportedPlatformVariant", "device"):
+                      framework / entry["LibraryIdentifier"] / entry["BinaryPath"]
+                  for entry in info["AvailableLibraries"] if entry["SupportedPlatform"] == "ios"
+              }
+              required = {"device", "simulator"}
+              if not required.issubset(binaries) or binaries["device"] == binaries["simulator"]:
+                  sys.exit(f"{framework}: expected distinct iOS device and simulator binaries")
+              for platform in ("device", "simulator"):
+                  binary = binaries[platform]
+                  if not binary.is_file():
+                      sys.exit(f"Missing {platform} binary: {binary}")
+                  subprocess.run(["xcrun", "lipo", binary, "-verify_arch", "arm64"], check=True)
+                  build = subprocess.check_output(
+                      ["xcrun", "vtool", "-arch", "arm64", "-show-build", binary], text=True
+                  )
+                  platforms = [line.split()[1] for line in build.splitlines() if line.split()[:1] == ["platform"]]
+                  expected = "IOSSIMULATOR" if platform == "simulator" else "IOS"
+                  if platforms != [expected]:
+                      sys.exit(f"{binary}: expected arm64 platform {expected}, found {platforms}")
+                  print(f"Verified {platform} arm64: {binary}")
+          PY

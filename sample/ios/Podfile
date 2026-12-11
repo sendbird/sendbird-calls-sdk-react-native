@@ -7,6 +7,13 @@ def node_require(script)
     )", __dir__]).strip
 end
 
+# The sample links the SDK source checkout, so prepare its vendored frameworks locally.
+sdk_root = File.expand_path('../..', __dir__)
+Pod::Executable.execute_command('sh', [
+  File.join(sdk_root, 'scripts/prepare-ios-frameworks.sh'),
+  File.join(sdk_root, 'Vendor/.archives'),
+])
+
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 

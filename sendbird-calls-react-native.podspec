@@ -16,13 +16,44 @@ Pod::Spec.new do |s|
   s.platforms    = { :ios => "12.0" }
   s.source       = { :git => "https://github.com/sendbird/sendbird-calls-react-native.git", :tag => "#{s.version}" }
 
+  s.cocoapods_version = ">= 1.11.3"
   s.default_subspecs = 'Core'
 
   s.subspec 'Core' do |core|
     core.source_files = "ios/**/*.{h,m,mm,swift}"
     core.exclude_files = "ios/ScreenShare/Broadcast/RNSBScreenShareBroadcastHandler.swift"
     core.dependency "React-Core"
-    core.dependency "SendBirdCalls", "1.10.18"
+    core.ios.deployment_target = "14.0"
+    core.vendored_frameworks = "Vendor/SendBirdCalls.xcframework", "Vendor/WebRTC.xcframework"
+    framework_dir = '${PODS_XCFRAMEWORKS_BUILD_DIR}/sendbird-calls-react-native/Core'
+    # A CocoaPods recopy removes these stamps. The embed phase excludes Headers from the app.
+    stamps = %w[SendBirdCalls WebRTC].map { |name| "#{framework_dir}/#{name}.framework/Headers/.sendbird-embed-ready" }
+    core.script_phase = {
+      :name => 'Prepare Calls frameworks for embedding',
+      :execution_position => :after_compile,
+      :output_files => stamps,
+      :script => <<~'SH'
+        set -eu
+        for stamp in "$SCRIPT_OUTPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_1"; do
+          headers=$(dirname "$stamp")
+          framework=$(dirname "$headers")
+          binary="$framework/$(basename "$framework" .framework)"
+          if [ -d "$headers" ] && [ -f "$binary" ]; then
+            for path in "$framework" "$binary" "$headers"; do
+              if [ ! -w "$path" ]; then
+                chmod u+w "$path"
+              fi
+            done
+            touch "$stamp"
+          fi
+        done
+      SH
+    }
+    # SendBirdCalls.xcframework has no x86_64 simulator slice. Release and generic simulator builds
+    # request arm64 and x86_64 even on Apple Silicon, so exclude x86_64 from this pod and the app.
+    sim_arm64_only = { "EXCLUDED_ARCHS[sdk=iphonesimulator*]" => "$(inherited) x86_64" }
+    core.pod_target_xcconfig = sim_arm64_only
+    core.user_target_xcconfig = sim_arm64_only
   end
 
   s.subspec 'Broadcast' do |broadcast|

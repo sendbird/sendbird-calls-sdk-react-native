@@ -31,18 +31,21 @@ The minimum requirements for Calls SDK for React-Native sample are:
 - yarn or npm
 - Xcode
 - Android Studio
-- Physical device (Android 21+, iOS 11+)
+- Physical device (Android 7.0 (API 24)+, iOS 15.1+)
 
 For more details on **installing and configuring the Calls SDK for React-Native**, refer to Calls for React-Native doc.
 
 ### Environment setup
 
-Install dependencies (`node_modules` and `Pods`)
+Run these commands from the repository root to install the SDK dependencies and set up the sample.
 
 ```shell
-$ yarn install
-$ npx pod-install
+yarn install
+yarn --cwd sample install
+yarn pods
 ```
+
+On macOS, the root `yarn install` downloads and verifies the pinned iOS frameworks. `yarn pods` reuses the cached archives and downloads any missing or invalid archive. On other platforms, `yarn pods` skips iOS setup.
 
 <br />
 

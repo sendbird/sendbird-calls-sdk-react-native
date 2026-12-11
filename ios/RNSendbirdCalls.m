@@ -44,6 +44,11 @@ RCT_EXTERN_METHOD(queryRelease
 
 
 // MARK: - SendbirdCalls: Common
+RCT_EXTERN_METHOD(setAudioAutoRecovery
+                  : (BOOL)enabled)
+
+RCT_EXTERN_METHOD(recoverAudio)
+
 RCT_EXTERN_METHOD(setLoggerLevel
                   : (NSString *)level)
 
