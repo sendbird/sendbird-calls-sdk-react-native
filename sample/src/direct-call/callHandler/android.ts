@@ -5,6 +5,7 @@ import type { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 
 import { DirectCallProperties, SendbirdCalls } from '@sendbird/calls-react-native';
 
+import AuthManager from '../../shared/libs/AuthManager';
 import { RunAfterAppReady } from '../../shared/libs/StaticNavigation';
 import { AppLogger } from '../../shared/utils/logger';
 import { DirectRouteWithParams, DirectRoutes } from '../navigations/routes';
@@ -13,6 +14,8 @@ import { DirectRouteWithParams, DirectRoutes } from '../navigations/routes';
 export function setFirebaseMessageHandlers() {
   const firebaseListener = async (message: FirebaseMessagingTypes.RemoteMessage) => {
     SendbirdCalls.android_handleFirebaseMessageData(message.data);
+    // Keep the background task alive until the access token saved by earlier versions is removed.
+    await AuthManager.ready;
   };
   const messaging = getMessaging();
   messaging.setBackgroundMessageHandler(firebaseListener);
