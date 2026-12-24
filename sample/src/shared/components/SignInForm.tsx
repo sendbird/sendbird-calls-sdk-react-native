@@ -10,9 +10,9 @@ import SBTextInput from './SBTextInput';
 type Props = {
   applicationId: string;
   userId: string;
-  accessToken?: string;
-  onChange: (value: { applicationId: string; userId: string; accessToken?: string }) => void;
-  onSubmit: (value: { applicationId: string; userId: string; accessToken?: string }) => void;
+  accessToken: string;
+  onChange: (value: { applicationId: string; userId: string; accessToken: string }) => void;
+  onSubmit: (value: { applicationId: string; userId: string; accessToken: string }) => void;
   containerStyle?: StyleProp<ViewStyle>;
   hideApplicationId?: boolean;
 };
@@ -48,7 +48,10 @@ const SignInForm = ({
       <SBTextInput
         value={accessToken}
         onChangeText={(accessToken) => onChange({ applicationId, userId, accessToken })}
-        placeholder={'Access token (optional)'}
+        placeholder={'Access token'}
+        secureTextEntry
+        autoCapitalize={'none'}
+        autoCorrect={false}
         style={styles.input}
       />
       <SBButton style={styles.button} onPress={() => onSubmit({ applicationId, userId, accessToken })}>
